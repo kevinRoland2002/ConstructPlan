@@ -1,4 +1,4 @@
-export type ElementType = "wall" | "door" | "pipe"
+export type ElementType = "wall" | "door" | "window" | "pipe"
 export type Status = "Pending" | "In Progress" | "Completed"
 
 export interface FloorPlanElement {

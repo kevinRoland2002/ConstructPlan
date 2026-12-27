@@ -48,12 +48,19 @@ export default function Page() {
   const stats = useMemo(() => {
     const counts: Record<Status, number> = { Pending: 0, "In Progress": 0, Completed: 0 }
     for (const el of elements) counts[el.status]++
-    const pct = Math.round((counts.Completed / elements.length) * 100)
+    const pct =
+      elements.length === 0 ? 0 : Math.round((counts.Completed / elements.length) * 100)
     return { counts, pct }
   }, [elements])
 
   const handleStatusChange = (id: string, status: Status) => {
     setElements((prev) => prev.map((el) => (el.id === id ? { ...el, status } : el)))
+  }
+
+  const handlePlanProcesado = (nuevos: FloorPlanElement[]) => {
+    setElements(nuevos)
+    setSelectedId(null)
+    setNav("Projects")
   }
 
   return (
@@ -140,7 +147,11 @@ export default function Page() {
         )}
       </main>
 
-      <UploadPlanDialog open={uploadOpen} onClose={() => setUploadOpen(false)} />
+      <UploadPlanDialog
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        onPlanProcesado={handlePlanProcesado}
+      />
     </div>
   )
 }

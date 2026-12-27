@@ -52,7 +52,7 @@ export function SceneElement({ element, selected, onSelect }: SceneElementProps)
       ? [0, 0, Math.PI / 2]
       : [0, 0, 0]
     return (
-      <group position={element.position}>
+      <group position={element.position} rotation={[0, element.rotationY ?? 0, 0]}>
         <mesh
           rotation={rotation}
           onClick={handleClick}
@@ -69,6 +69,41 @@ export function SceneElement({ element, selected, onSelect }: SceneElementProps)
             <meshBasicMaterial color={color} wireframe transparent opacity={0.7} />
           </mesh>
         )}
+      </group>
+    )
+  }
+
+  if (element.type === "window") {
+    const [w, h, d] = element.size ?? [1.4, 1.1, 0.3]
+    const frame = 0.1
+    return (
+      <group position={element.position} rotation={[0, element.rotationY ?? 0, 0]}>
+        {/* top and bottom frame */}
+        {[-h / 2 + frame / 2, h / 2 - frame / 2].map((y) => (
+          <mesh
+            key={y}
+            position={[0, y, 0]}
+            onClick={handleClick}
+            onPointerOver={handleOver}
+            onPointerOut={handleOut}
+          >
+            <boxGeometry args={[w, frame, d]} />
+            {commonMaterial}
+          </mesh>
+        ))}
+        {/* side frames and center mullion */}
+        {[-w / 2 + frame / 2, 0, w / 2 - frame / 2].map((x) => (
+          <mesh
+            key={x}
+            position={[x, 0, 0]}
+            onClick={handleClick}
+            onPointerOver={handleOver}
+            onPointerOut={handleOut}
+          >
+            <boxGeometry args={[frame, h, d]} />
+            {commonMaterial}
+          </mesh>
+        ))}
       </group>
     )
   }

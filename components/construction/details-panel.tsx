@@ -1,6 +1,6 @@
 "use client"
 
-import { X, Blocks, DoorOpen, Waves, Check } from "lucide-react"
+import { X, Blocks, DoorOpen, AppWindow, Waves, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,6 +14,7 @@ import {
 const TYPE_META: Record<ElementType, { label: string; icon: typeof Blocks }> = {
   wall: { label: "Wall", icon: Blocks },
   door: { label: "Door", icon: DoorOpen },
+  window: { label: "Window", icon: AppWindow },
   pipe: { label: "Pipe", icon: Waves },
 }
 

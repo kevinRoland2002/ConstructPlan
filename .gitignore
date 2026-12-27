@@ -6,10 +6,21 @@ __v0_jsx-dev-runtime.ts
 .v0-trash/
 .vercel/
 
-# Environment variables
-.env*.local
+# Environment variables (nunca subir claves)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
 
 # Common ignores
 node_modules
 .next/
+out/
+coverage/
+*.tsbuildinfo
 .DS_Store

@@ -1,24 +1,24 @@
 # -*- coding: utf-8 -*-
 """
-Servidor Backend FastAPI para el Procesamiento de Planos 2D con Google GenAI.
+Backend FastAPI de ConstructPlan: recibe la imagen de un plano 2D y devuelve
+los elementos detectados con coordenadas normalizadas de 0 a 100.
 
-Comandos para instalar dependencias y ejecutar en tu laptop:
-  pip install fastapi uvicorn google-genai pydantic pillow python-multipart
+ESTADO ACTUAL: MOCK. Todavía no procesa la imagen ni llama a Gemini;
+devuelve siempre la misma casa de ejemplo. El contrato de respuesta
+(elementos con id, tipo y coordenadas) ya es el definitivo, así que el
+frontend no cambiará cuando se conecte el modelo real.
 
-Para ejecutar el servidor:
-  export GEMINI_API_KEY="tu_api_key"
-  uvicorn fastapi_server:app --reload --port 8000
+Instalar dependencias:
+  pip install -r requirements.txt
+
+Ejecutar el servidor:
+  uvicorn main:app --reload --port 8000
 """
 
-import os
-import io
 from typing import List, Literal
 from fastapi import FastAPI, UploadFile, File, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from PIL import Image
-from google import genai
-from google.genai import types
 
 # --- MODELOS DE DATOS PARA SALIDA ESTRUCTURADA (Structured Outputs) ---
 
@@ -94,9 +94,9 @@ async def procesar_plano(file: UploadFile = File(...)):
         )
 
     try:
-        print(f"--- SIMULANDO PROCESAMIENTO DEL PLANO: {file.filename} ---")
+        print(f"--- MOCK: plano recibido ({file.filename}); devolviendo casa de ejemplo ---")
         
-        # Simulamos exactamente lo que Gemini nos devolvería:
+        # MOCK: esto es lo que el modelo real deberá devolver algún día:
         # Coordenadas de 0 a 100 para dibujar una casa básica de ejemplo
         mock_elementos = [
             # Paredes Exteriores (Perímetro)
@@ -124,11 +124,11 @@ async def procesar_plano(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error en simulación: {str(e)}"
+            detail=f"Error procesando el plano: {str(e)}"
         )
 
 # --- INICIO DEL SERVIDOR LOCAL ---
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("fastapi_server:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

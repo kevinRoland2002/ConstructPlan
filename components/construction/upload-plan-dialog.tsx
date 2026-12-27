@@ -1,16 +1,20 @@
 "use client"
 
 import { useCallback, useRef, useState } from "react"
-import { X, UploadCloud, FileText, ImageIcon, CheckCircle2, Loader2 } from "lucide-react"
+import { X, UploadCloud, ImageIcon, CheckCircle2, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import type { FloorPlanElement } from "@/lib/floor-plan-data"
+import { respuestaAElementos3D } from "@/lib/plan-converter"
 
 interface UploadPlanDialogProps {
   open: boolean
   onClose: () => void
-  // 1. Agregamos esta propiedad para pasarle los datos de la IA al componente padre (el visor 3D)
-  onPlanProcesado: (elementos: any[]) => void 
+  // Pasa los elementos ya convertidos a 3D al componente padre (el visor)
+  onPlanProcesado: (elementos: FloorPlanElement[]) => void
 }
+
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "")
 
 // Cambiamos ACCEPTED para enfocarnos en imágenes, ya que procesar PDF requiere librerías extra en FastAPI
 const ACCEPTED = ["image/png", "image/jpeg"]
@@ -57,30 +61,23 @@ export function UploadPlanDialog({ open, onClose, onPlanProcesado }: UploadPlanD
     formData.append("file", rawFile)
 
     try {
-      const response = await fetch("http://localhost:8000/procesar-plano", {
+      const response = await fetch(`${API_URL}/procesar-plano`, {
         method: "POST",
         body: formData,
       })
 
       if (!response.ok) throw new Error("Error en el servidor backend")
 
-      const data = await response.json()
-      
-      // TRUCO DE TRADUCCIÓN: Convertimos los campos en español del backend
-      // a los campos en inglés que v0.dev y Three.js esperan en el frontend
-      const elementosTraducidos = data.elementos.map((el: any) => ({
-        id: el.id,
-        type: el.tipo, // 'pared' -> 'pared' o v0 lo lee igual
-        // Mapeamos las coordenadas a lo que Three.js comúnmente necesita
-        startX: el.coordenada_inicio_x,
-        startY: el.coordenada_inicio_y,
-        endX: el.coordenada_fin_x,
-        endY: el.coordenada_fin_y,
-        status: "Pending" // Forzamos estado inicial
-      }))
+      const data: unknown = await response.json()
 
-      // Enviamos la lista traducida y limpia al mapa 3D
-      onPlanProcesado(elementosTraducidos) 
+      // Valida el contrato del backend y convierte las coordenadas 0-100
+      // del plano a elementos 3D (posición, tamaño, rotación) de la escena.
+      const elementos = respuestaAElementos3D(data)
+      if (elementos.length === 0) {
+        throw new Error("El backend no devolvió elementos para este plano.")
+      }
+
+      onPlanProcesado(elementos)
       
       setRawFile(null)
       onClose()
