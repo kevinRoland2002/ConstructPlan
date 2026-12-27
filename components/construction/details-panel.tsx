@@ -1,25 +1,27 @@
 "use client"
 
-import { X, Blocks, DoorOpen, AppWindow, Waves, Check } from "lucide-react"
+import { X, Blocks, DoorOpen, AppWindow, Waves, Box, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import {
-  STATUS_ORDER,
-  STATUS_STYLES,
-  type ElementType,
-  type FloorPlanElement,
-  type Status,
-} from "@/lib/floor-plan-data"
+import { STATUS_ORDER, STATUS_STYLES, type Status } from "@/lib/floor-plan-data"
 
-const TYPE_META: Record<ElementType, { label: string; icon: typeof Blocks }> = {
-  wall: { label: "Wall", icon: Blocks },
-  door: { label: "Door", icon: DoorOpen },
-  window: { label: "Window", icon: AppWindow },
-  pipe: { label: "Pipe", icon: Waves },
+const TYPE_ICONS: Record<string, typeof Blocks> = {
+  Wall: Blocks,
+  Door: DoorOpen,
+  Window: AppWindow,
+  Pipe: Waves,
+  "Model part": Box,
+}
+
+export interface DetailsItem {
+  id: string
+  label: string
+  typeLabel: string
+  status: Status
 }
 
 interface DetailsPanelProps {
-  element: FloorPlanElement | null
+  element: DetailsItem | null
   onClose: () => void
   onStatusChange: (id: string, status: Status) => void
 }
@@ -34,15 +36,14 @@ export function DetailsPanel({ element, onClose, onStatusChange }: DetailsPanelP
           </div>
           <p className="text-sm font-medium text-foreground">No element selected</p>
           <p className="text-sm text-muted-foreground text-balance">
-            Click any wall, door, or pipe in the 3D view to inspect and update its progress.
+            Click any wall, door, pipe, or model part in the 3D view to inspect and update its progress.
           </p>
         </div>
       </aside>
     )
   }
 
-  const meta = TYPE_META[element.type]
-  const Icon = meta.icon
+  const Icon = TYPE_ICONS[element.typeLabel] ?? Blocks
 
   return (
     <aside className="fixed inset-y-0 right-0 z-30 flex w-full max-w-sm flex-col border-l border-border bg-card shadow-xl lg:static lg:z-auto lg:w-80 lg:max-w-none lg:shadow-none">
@@ -52,7 +53,7 @@ export function DetailsPanel({ element, onClose, onStatusChange }: DetailsPanelP
             <Icon className="size-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-semibold leading-tight text-foreground">{meta.label}</p>
+            <p className="text-sm font-semibold leading-tight text-foreground">{element.typeLabel}</p>
             <p className="text-xs text-muted-foreground">Element details</p>
           </div>
         </div>
@@ -77,7 +78,7 @@ export function DetailsPanel({ element, onClose, onStatusChange }: DetailsPanelP
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2.5">
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Type</dt>
-            <dd className="text-sm text-foreground">{meta.label}</dd>
+            <dd className="text-sm text-foreground">{element.typeLabel}</dd>
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2.5">
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Status</dt>

@@ -1,0 +1,10 @@
+# Configuración mínima de Supabase para ConstructPlan.
+project_id = "constructplan"
+
+[functions.procesar-plano]
+# Prototipo sin Supabase Auth: el front llama sin JWT de usuario, así que la
+# función no verifica JWT. La protección real es el secreto GEMINI_API_KEY
+# del lado servidor (nunca expuesto al cliente).
+# Al activar Auth: poner verify_jwt = true y validar además dentro de la
+# función que el usuario sea dueño del proyecto que crea.
+verify_jwt = false

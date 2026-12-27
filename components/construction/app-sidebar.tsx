@@ -24,7 +24,7 @@ export function AppSidebar({ active, onNavigate, onUpload }: AppSidebarProps) {
           <HardHat className="size-5" aria-hidden="true" />
         </div>
         <div className="hidden md:block">
-          <p className="text-sm font-semibold leading-tight text-sidebar-foreground">BuildTrack</p>
+          <p className="text-sm font-semibold leading-tight text-sidebar-foreground">ConstructPlan</p>
           <p className="text-xs text-sidebar-foreground/60">Site Progress</p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export function AppSidebar({ active, onNavigate, onUpload }: AppSidebarProps) {
         className="flex items-center justify-center gap-2 rounded-lg bg-primary px-0 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 md:px-3"
       >
         <Upload className="size-5 shrink-0" aria-hidden="true" />
-        <span className="hidden md:inline">Upload 2D Plan</span>
+        <span className="hidden md:inline">Upload Plan / 3D</span>
       </button>
     </nav>
   )

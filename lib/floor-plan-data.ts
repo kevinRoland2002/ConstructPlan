@@ -3,6 +3,10 @@ export type Status = "Pending" | "In Progress" | "Completed"
 
 export interface FloorPlanElement {
   id: string
+  /** Id de la fila en Supabase, si el elemento está persistido. */
+  dbId?: string
+  /** Coordenadas de plano 0-100 [x1, y1, x2, y2] de origen, si vino de un plano. */
+  planCoords?: [number, number, number, number]
   label: string
   type: ElementType
   status: Status
@@ -156,3 +160,12 @@ export const INITIAL_ELEMENTS: FloorPlanElement[] = [
     horizontal: true,
   },
 ]
+
+/** Una malla/parte de un modelo 3D cargado directamente (.glb/.gltf/.obj). */
+export interface ModelPart {
+  /** Clave estable dentro del modelo (nombre de la malla o part-N). */
+  id: string
+  dbId?: string
+  label: string
+  status: Status
+}
